@@ -21,6 +21,7 @@
 <input id="L2" placeholder="Largo inferior (L2)">
 <input id="A2" placeholder="Ancho inferior (A2)">
 <input id="H" placeholder="Altura (H)">
+<input id="porciones" placeholder="Porciones (ej: 10)">
 
 <button onclick="calcular()">Calcular</button>
 
@@ -39,6 +40,16 @@ const recetaBase = {
   "Huevo (unidades)": 1
 };
 
+const caloriasBase = {
+  "Harina (g)": 3.64,
+  "Levadura seca (g)": 3.25,
+  "Leche (ml)": 0.64,
+  "Azúcar (g)": 4.0,
+  "Manteca (g)": 7.17,
+  "Sal (g)": 0,
+  "Huevo (unidades)": 70
+};
+
 function volumenMolde(L1, A1, L2, A2, H) {
   let Asup = L1 * A1;
   let Ainf = L2 * A2;
@@ -51,6 +62,7 @@ function calcular() {
   let L2 = parseFloat(document.getElementById("L2").value);
   let A2 = parseFloat(document.getElementById("A2").value);
   let H = parseFloat(document.getElementById("H").value);
+  let porciones = parseFloat(document.getElementById("porciones").value) || 10;
 
   if (!L1 || !A1 || !L2 || !A2 || !H) {
     document.getElementById("resultado").innerHTML = "Completá todas las medidas.";
@@ -61,18 +73,36 @@ function calcular() {
   let volumenUtil = volumen * 0.8;
   let factor = volumenUtil / (volumenBase * 0.8);
 
+  let caloriasTotales = 0;
+
   let html = `<b>Volumen útil:</b> ${(volumenUtil/1000).toFixed(2)} L<br><br>`;
   html += `<b>Ingredientes ajustados:</b><br>`;
 
   for (let ing in recetaBase) {
     let valor = recetaBase[ing] * factor;
 
+    // calorías
+    if (ing === "Huevo (unidades)") {
+      caloriasTotales += valor * caloriasBase[ing];
+    } else {
+      caloriasTotales += valor * caloriasBase[ing];
+    }
+
+    // mostrar ingredientes
     if (ing.includes("Huevo")) {
-      html += `${ing}: ${valor.toFixed(2)} (≈ ${(valor*50).toFixed(0)} g)<br>`;
+      let redondeado = Math.round(valor * 2) / 2;
+      let gramos = valor * 50;
+      html += `${ing}: ${redondeado} u (≈ ${gramos.toFixed(0)} g batido)<br>`;
     } else {
       html += `${ing}: ${valor.toFixed(1)}<br>`;
     }
   }
+
+  let caloriasPorPorcion = caloriasTotales / porciones;
+
+  html += `<br><b>🔥 Calorías totales:</b> ${caloriasTotales.toFixed(0)} kcal<br>`;
+  html += `<b>🍞 Calorías por porción (${porciones}):</b> ${caloriasPorPorcion.toFixed(0)} kcal<br>`;
+  html += `<br><small>*Valores calóricos aproximados</small>`;
 
   document.getElementById("resultado").innerHTML = html;
 }
