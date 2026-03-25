@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Budinera</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: auto; padding: 20px; }
+    input { width: 100%; padding: 8px; margin: 5px 0; }
+    button { padding: 10px; width: 100%; margin-top: 10px; }
+    .result { margin-top: 20px; background: #f4f4f4; padding: 15px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+<h2>Calculadora de Ingredientes para Budín</h2>
+
+<p>Ingresá las medidas internas del molde (cm):</p>
+
+<input id="L1" placeholder="Largo superior (L1)">
+<input id="A1" placeholder="Ancho superior (A1)">
+<input id="L2" placeholder="Largo inferior (L2)">
+<input id="A2" placeholder="Ancho inferior (A2)">
+<input id="H" placeholder="Altura (H)">
+
+<button onclick="calcular()">Calcular</button>
+
+<div class="result" id="resultado"></div>
+
+<script>
+const volumenBase = 2276;
+
+const recetaBase = {
+  "Harina (g)": 700,
+  "Levadura seca (g)": 14,
+  "Leche (ml)": 420,
+  "Azúcar (g)": 70,
+  "Manteca (g)": 70,
+  "Sal (g)": 14,
+  "Huevo (unidades)": 1
+};
+
+function volumenMolde(L1, A1, L2, A2, H) {
+  let Asup = L1 * A1;
+  let Ainf = L2 * A2;
+  return (H / 3) * (Asup + Ainf + Math.sqrt(Asup * Ainf));
+}
+
+function calcular() {
+  let L1 = parseFloat(document.getElementById("L1").value);
+  let A1 = parseFloat(document.getElementById("A1").value);
+  let L2 = parseFloat(document.getElementById("L2").value);
+  let A2 = parseFloat(document.getElementById("A2").value);
+  let H = parseFloat(document.getElementById("H").value);
+
+  if (!L1 || !A1 || !L2 || !A2 || !H) {
+    document.getElementById("resultado").innerHTML = "Completá todas las medidas.";
+    return;
+  }
+
+  let volumen = volumenMolde(L1, A1, L2, A2, H);
+  let volumenUtil = volumen * 0.8;
+  let factor = volumenUtil / (volumenBase * 0.8);
+
+  let html = `<b>Volumen útil:</b> ${(volumenUtil/1000).toFixed(2)} L<br><br>`;
+  html += `<b>Ingredientes ajustados:</b><br>`;
+
+  for (let ing in recetaBase) {
+    let valor = recetaBase[ing] * factor;
+
+    if (ing.includes("Huevo")) {
+      html += `${ing}: ${valor.toFixed(2)} (≈ ${(valor*50).toFixed(0)} g)<br>`;
+    } else {
+      html += `${ing}: ${valor.toFixed(1)}<br>`;
+    }
+  }
+
+  document.getElementById("resultado").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
